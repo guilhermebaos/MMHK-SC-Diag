@@ -1,1 +1,6 @@
 Manifest.toml
+
+# Files written by running the examples
+examples/**/outputs/
+examples/**/out-agg.hdf5
+examples/**/*.svg

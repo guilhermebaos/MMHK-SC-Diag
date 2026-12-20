@@ -2,7 +2,6 @@
 using MKL
 using LinearAlgebra
 using SparseArrays
-using KrylovKit
 
 ## --- NUMERICS ---
 using QuadGK

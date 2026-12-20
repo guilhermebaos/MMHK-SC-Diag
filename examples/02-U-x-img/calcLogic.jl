@@ -14,7 +14,7 @@ module calcLogic
         
         # Read kwargs with defaults
         pp = get(kwargs, :pp, nothing)
-        mode = get(kwargs, :mode, "setup")
+        mode = get(kwargs, :mode, "local")
         dirout = get(kwargs, :dirout, nothing)::String
         runGroups = get(kwargs, :runGroups, length(pp))::Int
         
