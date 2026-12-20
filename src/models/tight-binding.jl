@@ -93,9 +93,9 @@ function dosDiscrete(epsilon::Real, physParams::physicalParameters; kwargs...)
 end
 
 
-# Compute the band minimum for a tight-binding model
+# Compute the band minimum and maximum for a tight-binding model
 function bandEdges(physParams::physicalParameters)
-    
+
     # Unpack data
     d = physParams.d
     tprime = physParams.tprime
@@ -103,9 +103,12 @@ function bandEdges(physParams::physicalParameters)
     if d == 1
         return (-2.0, +2.0)
     elseif d == 2
-        mini = -4.0 - 4.0 * abs(tprime)
-        maxi = max(4.0 - 4.0 * abs(tprime), 4.0 * abs(tprime))
-        return (mini, maxi)
+        # ε(k) = -2(cos kx + cos ky) - 4t' cos kx cos ky is a straight line in cos kx (and in cos ky),
+        # so its lowest and highest values are at the corners cos kx = ±1, cos ky = ±1:
+        # (1, 1) gives -4 - 4t', (-1, -1) gives 4 - 4t', and (1, -1) or (-1, 1) give 4t'.
+        # This holds for both signs of t'.
+        corners = (-4.0 - 4.0 * tprime, 4.0 - 4.0 * tprime, 4.0 * tprime)
+        return (minimum(corners), maximum(corners))
     end
 end
 
