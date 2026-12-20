@@ -48,7 +48,7 @@ end
 
 
 # Evaluate tanh(beta * x / 2) / (2x) safely for analytic limits
-function tanhoverx(beta::Real, x::Real)
+function tanhOverX(beta::Real, x::Real)
     if abs(x) < 1e-6
         return beta / 4.0
     else
@@ -507,7 +507,9 @@ function exactTc(physParams::physicalParameters, bcsParams::bcsParameters; kwarg
             return chi0HK(Ttest, physParams, bcsParams, mesh_xk, mesh_kk; kwargs...) - 1.0 / g
         end
     catch e
-        # Graceful fallback if bisection fails to find a root (e.g. no SC phase)
+        # bissect throws an ArgumentError when it cannot find a root (e.g. no SC phase): then Tc = 0.
+        # Any other error is a real bug, so we let it through instead of hiding it.
+        e isa ArgumentError || rethrow()
         Tc = 0.0
     end
 
