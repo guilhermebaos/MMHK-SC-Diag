@@ -857,6 +857,13 @@ function solveMain(sysParams::systemParameters; kwargs...)
         end
     end
 
+    # Did the self-consistent loop for Δ reach the tolerance delta_conv?
+    # Runs with a single step (no BCS term, oneshot, or a forced single step) have nothing to converge.
+    deltaConverged = (max_iter == 1) || (delta_eps < delta_conv)
+    if !deltaConverged
+        @warn "Δ did not converge in max_iter = $max_iter iterations: the last step was $delta_eps, above delta_conv = $delta_conv. The returned Δ = $delta_start may be wrong."
+    end
+
     # NORMALIZE by the number of unit cells
     for name in keys(outputNums)
         outputNums[name] /= Nc
@@ -884,8 +891,10 @@ function solveMain(sysParams::systemParameters; kwargs...)
 
     outputNums["deltaAbsIn"] = delta_start_in
     outputNums["deltaAbs"] = delta_start
-    outputNums["deltaRes"] = iter > 1 ? dd_res[iter-1] : 0.0
+    # Residual of the gap equation at the returned Δ (computed in the last iteration)
+    outputNums["deltaRes"] = bcs ? dd_res[iter] : 0.0
     outputNums["deltaIter"] = iter
+    outputNums["deltaConverged"] = deltaConverged ? 1.0 : 0.0
 
     outputNums["-spinFM"] = -1.0 * outputNums["spinFM"]
     outputNums["-spinAFM"] = -1.0 * outputNums["spinAFM"]
