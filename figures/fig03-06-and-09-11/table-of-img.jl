@@ -703,11 +703,11 @@ files = Tuple(joinpath(@__DIR__, ff) for ff in files_relative)
 
 
 pp = [
-    ("deltaAbs", "out", "\$\\Delta\$"),
+    ("rhoEF", "out", "\$A(0)\$"),
 ]
 
 pptt = [
-    "Value of \$\\Delta\$ for ",
+    "Value of \$A(0)\$ for ",
 ]
 
 for (ppspecs, pptitle) in zip(pp, pptt)

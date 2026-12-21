@@ -32,30 +32,17 @@ uu = range(0.0, 10.0, 8)
 # List of parameters
 pp = [systemParameters(physicalParameters(nMMHK, clusterNum, mu, U, d, tprime, L, T), bcsParameters(g, scsym)) for mu in nn for U in uu]
 
-# SLURM Configs
-job_name = "02-01"
-slurm_jobs = 1
-
-# Job partitioning
-runGroups = div(length(pp), slurm_jobs)
-
-# Make sure all parameters are executed
-if length(pp) != runGroups * slurm_jobs
-    @warn("Number of parameters: $(length(pp)) | Number of jobs: $(runGroups * slurm_jobs)")
-end
+# Number of parameter sets per job: here one job runs all of them
+# (see `calcPipeline` for how to split a sweep into several jobs)
+runGroups = length(pp)
 
 # Run the pipeline
 @time default_calc(;
     mode="local",
 
-    # Directory & Naming
-    project_name = basename(@__DIR__),
-    job_name = job_name,
+    # Directory
     job_dir = @__DIR__,
-    
-    # SLURM Configuration
-    slurm_jobs = slurm_jobs,
-    
+
     # Task Partitioning
     runGroups = runGroups,
     pp = pp,
